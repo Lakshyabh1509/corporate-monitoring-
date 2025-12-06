@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+
+{% block title %}Documentation - C-AMP Platform{% endblock %}
+
+{% block content %}
+<div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            <span>C-AMP</span>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{{ url_for('main.index') }}" class="nav-link">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.loans_page') }}" class="nav-link">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Loans</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.events_page') }}" class="nav-link">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Events</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.data_ingestion_page') }}" class="nav-link">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Data Ingestion</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.compliance_page') }}" class="nav-link">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Compliance</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.documentation_page') }}" class="nav-link active">
+                    <i class="fas fa-book"></i>
+                    <span>Documentation</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">{{ session.get('user', 'U')[0] | upper }}</div>
+                <div>
+                    <div class="user-name">{{ session.get('user', 'User') }}</div>
+                    <div class="user-role">Analyst</div>
+                </div>
+            </div>
+            <a href="{{ url_for('main.logout') }}" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Documentation</h1>
+                <p class="page-subtitle">Platform guides and API reference</p>
+            </div>
+        </div>
+
+        <div class="docs-grid">
+            <!-- Getting Started -->
+            <div class="card doc-section">
+                <div class="doc-header">
+                    <div class="doc-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h2>Getting Started</h2>
+                </div>
+                <div class="doc-content">
+                    <p>Welcome to C-AMP, the Corporate Actions Monitoring Platform. This guide will help you get started
+                        with managing your loan portfolio.</p>
+
+                    <h3>Key Features</h3>
+                    <ul>
+                        <li><strong>Dashboard</strong> - Overview of compliance status and recent events</li>
+                        <li><strong>Loans</strong> - Manage and monitor your loan portfolio</li>
+                        <li><strong>Events</strong> - Track corporate actions like restructurings</li>
+                        <li><strong>Data Ingestion</strong> - Upload and manage data sources</li>
+                        <li><strong>Compliance</strong> - Generate regulatory reports</li>
+                        <li><strong>AI Assistant</strong> - Get instant answers to your questions</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- API Reference -->
+            <div class="card doc-section">
+                <div class="doc-header">
+                    <div class="doc-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h2>API Reference</h2>
+                </div>
+                <div class="doc-content">
+                    <p>Integrate C-AMP with your existing systems using our REST API.</p>
+
+                    <h3>Endpoints</h3>
+                    <div class="api-endpoint">
+                        <span class="method get">GET</span>
+                        <code>/api/loans</code>
+                        <span class="desc">List all loans</span>
+                    </div>
+                    <div class="api-endpoint">
+                        <span class="method get">GET</span>
+                        <code>/api/loans/{id}</code>
+                        <span class="desc">Get loan details</span>
+                    </div>
+                    <div class="api-endpoint">
+                        <span class="method get">GET</span>
+                        <code>/api/events</code>
+                        <span class="desc">List all events</span>
+                    </div>
+                    <div class="api-endpoint">
+                        <span class="method get">GET</span>
+                        <code>/api/dashboard</code>
+                        <span class="desc">Dashboard data</span>
+                    </div>
+                    <div class="api-endpoint">
+                        <span class="method post">POST</span>
+                        <code>/api/ai/chat</code>
+                        <span class="desc">AI assistant</span>
+                    </div>
+                    <div class="api-endpoint">
+                        <span class="method post">POST</span>
+                        <code>/api/reports/generate</code>
+                        <span class="desc">Generate reports</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Covenants Guide -->
+            <div class="card doc-section">
+                <div class="doc-header">
+                    <div class="doc-icon">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                    <h2>Covenant Monitoring</h2>
+                </div>
+                <div class="doc-content">
+                    <p>The Covenant Interrogation Module (CIM) automatically monitors covenant compliance.</p>
+
+                    <h3>Covenant Types</h3>
+                    <ul>
+                        <li><strong>Leverage Ratio</strong> - Debt to EBITDA ratio</li>
+                        <li><strong>Interest Coverage</strong> - EBITDA to interest expense</li>
+                        <li><strong>Current Ratio</strong> - Current assets to liabilities</li>
+                        <li><strong>Minimum EBITDA</strong> - Minimum earnings threshold</li>
+                    </ul>
+
+                    <h3>Status Indicators</h3>
+                    <div class="status-list">
+                        <div class="status-item">
+                            <span class="badge badge-success">Compliant</span>
+                            <span>Covenant within acceptable range</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="badge badge-warning">Warning</span>
+                            <span>Approaching threshold limit</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="badge badge-danger">Breach</span>
+                            <span>Threshold exceeded - action required</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Guide -->
+            <div class="card doc-section">
+                <div class="doc-header">
+                    <div class="doc-icon">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <h2>Report Generation</h2>
+                </div>
+                <div class="doc-content">
+                    <p>Generate regulatory compliance reports in multiple formats.</p>
+
+                    <h3>Available Reports</h3>
+                    <ul>
+                        <li><strong>Basel III</strong> - Capital adequacy and RWA calculations</li>
+                        <li><strong>Dodd-Frank</strong> - Stress testing data and events</li>
+                        <li><strong>Custom Portfolio</strong> - Full portfolio overview</li>
+                    </ul>
+
+                    <h3>Export Formats</h3>
+                    <ul>
+                        <li><strong>CSV</strong> - For data analysis</li>
+                        <li><strong>Excel</strong> - Formatted spreadsheets</li>
+                        <li><strong>PDF</strong> - Print-ready documents</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+    .docs-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    @media (max-width: 1200px) {
+        .docs-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .doc-section {
+        height: fit-content;
+    }
+
+    .doc-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .doc-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-radius: 0.75rem;
+        font-size: 1.25rem;
+        color: white;
+    }
+
+    .doc-header h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .doc-content p {
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    .doc-content h3 {
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+    }
+
+    .doc-content ul {
+        list-style: none;
+        margin-bottom: 1.5rem;
+    }
+
+    .doc-content li {
+        padding: 0.5rem 0;
+        padding-left: 1.5rem;
+        position: relative;
+    }
+
+    .doc-content li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0.9rem;
+        width: 6px;
+        height: 6px;
+        background: var(--primary);
+        border-radius: 50%;
+    }
+
+    .api-endpoint {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        background: rgba(99, 102, 241, 0.05);
+        border-radius: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .api-endpoint .method {
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .method.get {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--success);
+    }
+
+    .method.post {
+        background: rgba(99, 102, 241, 0.2);
+        color: var(--primary);
+    }
+
+    .api-endpoint code {
+        font-family: 'Fira Code', monospace;
+        font-size: 0.875rem;
+        color: var(--text);
+    }
+
+    .api-endpoint .desc {
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        margin-left: auto;
+    }
+
+    .status-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .status-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .status-item span:last-child {
+        color: var(--text-muted);
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %}

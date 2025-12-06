@@ -1,0 +1,415 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - C-AMP Platform{% endblock %}
+
+{% block content %}
+<div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            <span>C-AMP</span>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{{ url_for('main.index') }}" class="nav-link active">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.loans_page') }}" class="nav-link">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Loans</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.events_page') }}" class="nav-link">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Events</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.data_ingestion_page') }}" class="nav-link">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Data Ingestion</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.compliance_page') }}" class="nav-link">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Compliance</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.documentation_page') }}" class="nav-link">
+                    <i class="fas fa-book"></i>
+                    <span>Documentation</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">{{ session.get('user', 'U')[0] | upper }}</div>
+                <div>
+                    <div class="user-name">{{ session.get('user', 'User') }}</div>
+                    <div class="user-role">Analyst</div>
+                </div>
+            </div>
+            <a href="{{ url_for('main.logout') }}" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">Overview of your portfolio and compliance status</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-icon primary">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <div class="stat-value" id="totalLoans">-</div>
+                <div class="stat-label">Total Loans</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon success">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-value" id="compliantCount">-</div>
+                <div class="stat-label">Compliant</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-value" id="warningCount">-</div>
+                <div class="stat-label">Warnings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon danger">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="stat-value" id="breachCount">-</div>
+                <div class="stat-label">Breaches</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Recent Events -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Recent Events</h2>
+                    <a href="{{ url_for('main.events_page') }}" class="btn btn-outline btn-sm">View All</a>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Borrower</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eventsTable">
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: 2rem;">
+                                    <div class="spinner" style="margin: 0 auto;"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- AI Assistant -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-robot" style="margin-right: 0.5rem; color: var(--primary);"></i>
+                        AI Assistant
+                    </h2>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-message assistant">
+                            <div class="message-content">
+                                Hello! I'm your AI assistant. I can help you with loan covenants, compliance questions,
+                                and portfolio insights. How can I assist you today?
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" id="chatInput" placeholder="Ask a question..."
+                            onkeypress="handleChatKeypress(event)">
+                        <button onclick="sendChatMessage()" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Entry Stats -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Data Entries Summary</h2>
+                <div class="header-actions">
+                    <button class="btn btn-outline btn-sm" onclick="addSyntheticData()">
+                        <i class="fas fa-plus"></i> Add Sample Data
+                    </button>
+                    <button class="btn btn-outline btn-sm" onclick="removeSyntheticData()">
+                        <i class="fas fa-trash"></i> Clear Sample Data
+                    </button>
+                </div>
+            </div>
+            <div class="stats-row">
+                <div class="mini-stat">
+                    <span class="mini-stat-value" id="totalEntries">0</span>
+                    <span class="mini-stat-label">Total Entries</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="mini-stat-value" id="syntheticCount">0</span>
+                    <span class="mini-stat-label">Synthetic</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="mini-stat-value" id="realCount">0</span>
+                    <span class="mini-stat-label">Real Data</span>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 1200px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    /* Chat Styles */
+    .chat-container {
+        display: flex;
+        flex-direction: column;
+        height: 300px;
+    }
+
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1rem 0;
+    }
+
+    .chat-message {
+        display: flex;
+        margin-bottom: 1rem;
+    }
+
+    .chat-message.user {
+        justify-content: flex-end;
+    }
+
+    .message-content {
+        max-width: 80%;
+        padding: 0.75rem 1rem;
+        border-radius: 1rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+
+    .chat-message.assistant .message-content {
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .chat-message.user .message-content {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+    }
+
+    .chat-input-container {
+        display: flex;
+        gap: 0.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .chat-input-container input {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        color: var(--text);
+        font-size: 0.875rem;
+    }
+
+    .chat-input-container input:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+
+    /* Mini Stats */
+    .stats-row {
+        display: flex;
+        gap: 2rem;
+    }
+
+    .mini-stat {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .mini-stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .mini-stat-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+</style>
+
+<script>
+    async function loadDashboard() {
+        try {
+            const data = await fetchAPI('/api/dashboard');
+            if (data) {
+                // Update compliance stats
+                if (data.compliance) {
+                    document.getElementById('totalLoans').textContent = data.compliance.total || 0;
+                    document.getElementById('compliantCount').textContent = data.compliance.compliant || 0;
+                    document.getElementById('warningCount').textContent = data.compliance.warning || 0;
+                    document.getElementById('breachCount').textContent = data.compliance.breach || 0;
+                }
+
+                // Update events table
+                const eventsTable = document.getElementById('eventsTable');
+                if (data.events && data.events.length > 0) {
+                    eventsTable.innerHTML = data.events.slice(0, 5).map(e => `
+                        <tr onclick="window.location.href='/events/${e.id}'" style="cursor: pointer;">
+                            <td>${e.date}</td>
+                            <td>${e.loan_borrower}</td>
+                            <td>${e.type}</td>
+                            <td><span class="badge badge-info">${e.type}</span></td>
+                        </tr>
+                    `).join('');
+                } else {
+                    eventsTable.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">No events found</td></tr>';
+                }
+
+                // Update data entry stats
+                if (data.stats) {
+                    document.getElementById('totalEntries').textContent = data.stats.total_entries || 0;
+                    document.getElementById('syntheticCount').textContent = data.stats.synthetic_count || 0;
+                    document.getElementById('realCount').textContent = data.stats.real_count || 0;
+                }
+            }
+        } catch (error) {
+            console.error('Error loading dashboard:', error);
+        }
+    }
+
+    function refreshData() {
+        loadDashboard();
+    }
+
+    async function sendChatMessage() {
+        const input = document.getElementById('chatInput');
+        const message = input.value.trim();
+        if (!message) return;
+
+        const chatMessages = document.getElementById('chatMessages');
+
+        // Add user message
+        chatMessages.innerHTML += `
+            <div class="chat-message user">
+                <div class="message-content">${message}</div>
+            </div>
+        `;
+
+        input.value = '';
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        try {
+            const response = await fetchAPI('/api/ai/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message })
+            });
+
+            const aiResponse = response?.response || 'Sorry, I could not process your request.';
+            chatMessages.innerHTML += `
+                <div class="chat-message assistant">
+                    <div class="message-content">${aiResponse}</div>
+                </div>
+            `;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        } catch (error) {
+            console.error('Chat error:', error);
+        }
+    }
+
+    function handleChatKeypress(event) {
+        if (event.key === 'Enter') {
+            sendChatMessage();
+        }
+    }
+
+    async function addSyntheticData() {
+        showLoading();
+        await fetchAPI('/api/data/synthetic', { method: 'POST' });
+        hideLoading();
+        loadDashboard();
+    }
+
+    async function removeSyntheticData() {
+        showLoading();
+        await fetchAPI('/api/data/synthetic', { method: 'DELETE' });
+        hideLoading();
+        loadDashboard();
+    }
+
+    // Load dashboard on page load
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
+{% endblock %}

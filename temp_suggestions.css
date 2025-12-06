@@ -1,0 +1,22 @@
+/* Suggestion Chips */
+.suggestions {
+    padding: 10px 15px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.suggestion-chip {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    border: 1px solid var(--border-color);
+}
+
+.suggestion-chip:hover {
+    background: var(--accent-blue);
+    border-color: var(--accent-blue);
+}

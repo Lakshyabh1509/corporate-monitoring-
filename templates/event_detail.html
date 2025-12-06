@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Event Details - C-AMP Platform{% endblock %}
+
+{% block content %}
+<div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            <span>C-AMP</span>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{{ url_for('main.index') }}" class="nav-link">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.loans_page') }}" class="nav-link">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Loans</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.events_page') }}" class="nav-link active">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Events</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.data_ingestion_page') }}" class="nav-link">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Data Ingestion</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.compliance_page') }}" class="nav-link">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Compliance</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.documentation_page') }}" class="nav-link">
+                    <i class="fas fa-book"></i>
+                    <span>Documentation</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">{{ session.get('user', 'U')[0] | upper }}</div>
+                <div>
+                    <div class="user-name">{{ session.get('user', 'User') }}</div>
+                    <div class="user-role">Analyst</div>
+                </div>
+            </div>
+            <a href="{{ url_for('main.logout') }}" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <a href="{{ url_for('main.events_page') }}" class="back-link">
+                    <i class="fas fa-arrow-left"></i> Back to Events
+                </a>
+                <h1 class="page-title" id="eventType">Loading...</h1>
+                <p class="page-subtitle">Event ID: #{{ event_id }}</p>
+            </div>
+            <span class="badge badge-lg" id="eventStatus">-</span>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Event Details</h2>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Date</span>
+                    <span class="info-value" id="eventDate">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Borrower</span>
+                    <span class="info-value" id="borrower">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Impact</span>
+                    <span class="info-value" id="impact">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Currency</span>
+                    <span class="info-value" id="currency">-</span>
+                </div>
+            </div>
+            <div class="description-section">
+                <h3>Description</h3>
+                <p id="description">-</p>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .back-link:hover {
+        color: var(--primary);
+    }
+
+    .badge-lg {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .info-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+
+    .info-value {
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+
+    .description-section {
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .description-section h3 {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+    }
+</style>
+
+<script>
+    const eventId = {{ event_id }};
+
+    async function loadEventDetails() {
+        try {
+            const data = await fetchAPI(`/api/events/${eventId}`);
+            if (data) {
+                document.getElementById('eventType').textContent = data.type;
+                document.getElementById('eventDate').textContent = data.date;
+                document.getElementById('borrower').textContent = data.loan_borrower;
+                document.getElementById('impact').textContent = data.impact ? formatCurrency(data.impact) : 'N/A';
+                document.getElementById('currency').textContent = data.loan_currency || 'USD';
+                document.getElementById('description').textContent = data.description || 'No description available';
+
+                const statusBadge = document.getElementById('eventStatus');
+                statusBadge.textContent = data.status;
+                statusBadge.className = `badge badge-lg badge-${data.status === 'Approved' ? 'success' : 'warning'}`;
+            }
+        } catch (error) {
+            console.error('Error loading event details:', error);
+        }
+    }
+
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadEventDetails);
+</script>
+{% endblock %}

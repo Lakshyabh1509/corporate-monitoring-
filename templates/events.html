@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}Events - C-AMP Platform{% endblock %}
+
+{% block content %}
+<div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            <span>C-AMP</span>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{{ url_for('main.index') }}" class="nav-link">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.loans_page') }}" class="nav-link">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Loans</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.events_page') }}" class="nav-link active">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Events</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.data_ingestion_page') }}" class="nav-link">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Data Ingestion</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.compliance_page') }}" class="nav-link">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Compliance</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('main.documentation_page') }}" class="nav-link">
+                    <i class="fas fa-book"></i>
+                    <span>Documentation</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">{{ session.get('user', 'U')[0] | upper }}</div>
+                <div>
+                    <div class="user-name">{{ session.get('user', 'User') }}</div>
+                    <div class="user-role">Analyst</div>
+                </div>
+            </div>
+            <a href="{{ url_for('main.logout') }}" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Corporate Events</h1>
+                <p class="page-subtitle">Track and manage corporate actions</p>
+            </div>
+        </div>
+
+        <!-- Events Table -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">All Events</h2>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="setFilter('all')">All</button>
+                    <button class="filter-btn" onclick="setFilter('Restructuring')">Restructuring</button>
+                    <button class="filter-btn" onclick="setFilter('Repricing')">Repricing</button>
+                    <button class="filter-btn" onclick="setFilter('Amendment')">Amendment</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Borrower</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Impact</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eventsTable">
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 2rem;">
+                                <div class="spinner" style="margin: 0 auto;"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+    .filter-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .filter-btn {
+        padding: 0.5rem 1rem;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: rgba(99, 102, 241, 0.1);
+        border-color: var(--primary);
+        color: var(--text);
+    }
+</style>
+
+<script>
+    let allEvents = [];
+
+    async function loadEvents() {
+        try {
+            const data = await fetchAPI('/api/events');
+            if (data) {
+                allEvents = data;
+                renderEvents(data);
+            }
+        } catch (error) {
+            console.error('Error loading events:', error);
+        }
+    }
+
+    function renderEvents(events) {
+        const table = document.getElementById('eventsTable');
+
+        if (events.length === 0) {
+            table.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No events found</td></tr>';
+            return;
+        }
+
+        table.innerHTML = events.map(e => `
+            <tr onclick="window.location.href='/events/${e.id}'" style="cursor: pointer;">
+                <td>${e.date}</td>
+                <td><strong>${e.loan_borrower}</strong></td>
+                <td><span class="badge badge-info">${e.type}</span></td>
+                <td>${e.description || 'N/A'}</td>
+                <td>${e.impact ? formatCurrency(e.impact) : 'N/A'}</td>
+                <td><span class="badge badge-${e.status === 'Approved' ? 'success' : 'warning'}">${e.status}</span></td>
+            </tr>
+        `).join('');
+    }
+
+    function setFilter(filter) {
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        const filtered = filter === 'all' ? allEvents : allEvents.filter(e => e.type === filter);
+        renderEvents(filtered);
+    }
+
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadEvents);
+</script>
+{% endblock %}
